@@ -1,0 +1,5 @@
+{
+  "checked_seed_pairs": 360,
+  "exact_labels_and_probabilities_matched_on_all_splits": true,
+  "reference_score": "ip"
+}

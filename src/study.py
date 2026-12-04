@@ -38,8 +38,13 @@ def load_study(path, overrides=()):
         "blocks",
     }:
         raise ValueError("Invalid study mapping; use name/title/kind/description/base/blocks")
-    if spec.get("kind") not in {"label_balance", "prediction_loss", "calibration_size"}:
-        raise ValueError("Study kind must be label_balance, prediction_loss or calibration_size")
+    if spec.get("kind") not in {
+        "label_balance",
+        "prediction_loss",
+        "calibration_size",
+        "conformal_score",
+    }:
+        raise ValueError("Unknown study kind")
     safe = re.compile(r"[A-Za-z0-9_-]+")
     if not isinstance(spec.get("name"), str) or not safe.fullmatch(spec["name"]):
         raise ValueError("Study name must contain letters, digits, hyphens or underscores")
@@ -86,7 +91,10 @@ def load_study(path, overrides=()):
                         priors.append((weights[::-1] if reverse else weights).tolist())
                     cfg.dataset.class_probabilities = priors
                 cfg.validate()
-            if (
+            if spec["kind"] == "conformal_score":
+                if len(cfg.conformal.methods) != 1:
+                    raise ValueError("Score studies require one method/score per named case")
+            elif (
                 len(cfg.conformal.methods) != 1
                 or cfg.conformal.methods[0].name != "standard"
                 or cfg.conformal.methods[0].identifier != "standard"
@@ -96,8 +104,8 @@ def load_study(path, overrides=()):
                 raise ValueError(
                     "Studies need artifacts.save_probabilities=true for control checks"
                 )
-            if 0.1 not in cfg.conformal.alphas:
-                raise ValueError("Study reports need alpha=0.1 for the primary comparison")
+            if 0.05 not in cfg.conformal.alphas:
+                raise ValueError("Study reports need alpha=0.05 for the primary comparison")
             plans.append(
                 {
                     "block": block["name"],
@@ -161,6 +169,14 @@ def check_controls(spec, plans, runs):
         else:
             if cfg.dataset != ref_cfg.dataset or cfg.predictions != ref_cfg.predictions:
                 raise ValueError("Calibration-size cases must hold labels and predictions fixed")
+            if spec["kind"] == "conformal_score":
+                settings, reference = cfg.to_dict()["conformal"], ref_cfg.to_dict()["conformal"]
+                settings.pop("methods")
+                reference.pop("methods")
+                if settings != reference:
+                    raise ValueError(
+                        "Score cases must hold calibration settings fixed within blocks"
+                    )
         if spec["kind"] == "prediction_loss":
             ref = plans[0]
         for seed in cfg.seeds:
@@ -192,7 +208,7 @@ def check_controls(spec, plans, runs):
                         not np.array_equal(y, base_y) or not np.array_equal(point, base_point)
                     ):
                         raise ValueError("Loss/budget controls changed labels or point predictions")
-                    if spec["kind"] == "calibration_size" and any(
+                    if spec["kind"] in {"calibration_size", "conformal_score"} and any(
                         not np.array_equal(a, b) for a, b in zip(p, base_p, strict=True)
                     ):
                         raise ValueError("Calibration-size controls changed model probabilities")
@@ -235,6 +251,9 @@ def compare(spec, plans, runs, output):
                 "joint_nll": float(prediction[seed, "joint"]["negative_log_likelihood"]),
                 "joint_brier": float(prediction[seed, "joint"]["brier_score"]),
             }
+            if spec["kind"] == "conformal_score":
+                method = cfg.conformal.methods[0]
+                row.update(base_method=method.name, score=method.params.get("score", "ip"))
             if spec["kind"] == "label_balance":
                 ref = refs[plan["block"]]
                 path = Path(runs[ref["block"], ref["case"]]) / f"seed-{seed}/probabilities.npz"
@@ -276,7 +295,9 @@ def compare(spec, plans, runs, output):
                 "all_splits_checked": ["clustering", "calibration", "test"],
                 "exact_correctness_patterns_matched": True,
                 "exact_labels_and_argmax_matched": spec["kind"] != "label_balance",
-                "exact_probabilities_matched": spec["kind"] == "calibration_size",
+                "exact_probabilities_matched": spec["kind"]
+                in {"calibration_size", "conformal_score"},
+                "matching_scope": "within each block and seed",
                 "audit": "Fixed balanced reference test per block/seed; not population coverage"
                 if spec["kind"] == "label_balance"
                 else None,
@@ -325,7 +346,12 @@ def run_study(path, overrides=(), manifest=None, output_dir=None):
         }
     rows = compare(spec, plans, runs, output)
     (output / "study.json").write_text(json.dumps(saved, indent=2) + "\n")
-    from .study_report import build_study_report
+    if spec["kind"] == "conformal_score":
+        from .paper_report import build_score_report
 
-    build_study_report(spec, plans, rows, runs, output)
+        build_score_report(spec, plans, rows, runs, output)
+    else:
+        from .study_report import build_study_report
+
+        build_study_report(spec, plans, rows, runs, output)
     return output

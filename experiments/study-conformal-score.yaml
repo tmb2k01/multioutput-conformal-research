@@ -1,0 +1,215 @@
+# All method/score pairs share exactly the same predictions within each block.
+name: conformal-score
+title: Model quality, calibration method and conformal score
+kind: conformal_score
+description: Cross IP, margin and PIP with standard, classwise and clustered CP. Within
+  each block every probability vector, label, calibration budget and split is identical.
+  Accuracy blocks change only the generator accuracy; sparse, heterogeneous and imbalance
+  blocks change one baseline factor. Primary target is 95%; all five coverage targets
+  are retained. The hypothesis that score effects are small is evaluated, not assumed.
+base:
+  seeds:
+  - 42
+  - 43
+  - 44
+  - 45
+  - 46
+  dataset:
+    n_samples: 30000
+    num_classes:
+    - 12
+    - 11
+    task_names:
+    - color
+    - type
+  predictions:
+    accuracy: 0.8
+    error_correlation: 1.0
+    correct_confidence:
+      distribution: beta
+      mean: 0.9
+      concentration: 40
+      low: 0.5
+      high: 1.0
+    incorrect_confidence:
+      distribution: beta
+      mean: 0.9
+      concentration: 40
+      low: 0.5
+      high: 1.0
+    tail_concentration: 1.0
+    true_class_weight: 1.0
+  splits:
+    clustering: 0.2
+    calibration: 0.4
+    test: 0.4
+  conformal:
+    alphas:
+    - 0.05
+    - 0.1
+    - 0.15
+    - 0.2
+    - 0.25
+    methods:
+    - name: standard
+  artifacts:
+    save_probabilities: true
+blocks:
+- name: accuracy-70
+  title: 70% expected joint accuracy
+  reference: standard-ip
+  overrides:
+    predictions:
+      accuracy: 0.7
+  cases: &id001
+  - name: standard-ip
+    label: Standard / IP
+    overrides:
+      conformal:
+        methods:
+        - name: standard
+          params:
+            score: ip
+  - name: standard-margin
+    label: Standard / MARGIN
+    overrides:
+      conformal:
+        methods:
+        - name: standard
+          params:
+            score: margin
+  - name: standard-pip
+    label: Standard / PIP
+    overrides:
+      conformal:
+        methods:
+        - name: standard
+          params:
+            score: pip
+  - name: classwise-ip
+    label: Classwise / IP
+    overrides:
+      conformal:
+        methods:
+        - name: classwise
+          params:
+            score: ip
+  - name: classwise-margin
+    label: Classwise / MARGIN
+    overrides:
+      conformal:
+        methods:
+        - name: classwise
+          params:
+            score: margin
+  - name: classwise-pip
+    label: Classwise / PIP
+    overrides:
+      conformal:
+        methods:
+        - name: classwise
+          params:
+            score: pip
+  - name: clustered-ip
+    label: Clustered / IP
+    overrides:
+      conformal:
+        methods:
+        - name: clustered
+          params:
+            score: ip
+  - name: clustered-margin
+    label: Clustered / MARGIN
+    overrides:
+      conformal:
+        methods:
+        - name: clustered
+          params:
+            score: margin
+  - name: clustered-pip
+    label: Clustered / PIP
+    overrides:
+      conformal:
+        methods:
+        - name: clustered
+          params:
+            score: pip
+- name: accuracy-80
+  title: 80% expected joint accuracy
+  reference: standard-ip
+  overrides:
+    predictions:
+      accuracy: 0.8
+  cases: *id001
+- name: accuracy-90
+  title: 90% expected joint accuracy
+  reference: standard-ip
+  overrides:
+    predictions:
+      accuracy: 0.9
+  cases: *id001
+- name: accuracy-95
+  title: 95% expected joint accuracy
+  reference: standard-ip
+  overrides:
+    predictions:
+      accuracy: 0.95
+  cases: *id001
+- name: sparse
+  title: 80% accuracy; 100 calibration examples
+  reference: standard-ip
+  overrides:
+    conformal:
+      calibration_samples: 100
+  cases: *id001
+- name: heterogeneous
+  title: 80% accuracy; class-specific difficulty
+  reference: standard-ip
+  overrides:
+    predictions:
+      class_profiles:
+      - name: easier-errors
+        class_range:
+        - 0
+        - 66
+        incorrect_confidence:
+          mean: 0.65
+        true_class_weight: 2.0
+      - name: harder-errors
+        class_range:
+        - 66
+        - 132
+        incorrect_confidence:
+          mean: 0.95
+        true_class_weight: 0.5
+  cases: *id001
+- name: imbalanced
+  title: 80% accuracy; severe label imbalance
+  reference: standard-ip
+  overrides:
+    dataset:
+      class_probabilities:
+      - - 0.6389871742807759
+        - 0.15974679357019397
+        - 0.07099857492008621
+        - 0.03993669839254849
+        - 0.025559486971231036
+        - 0.017749643730021553
+        - 0.01304055457715869
+        - 0.009984174598137123
+        - 0.007888730546676244
+        - 0.006389871742807759
+        - 0.005280885737857652
+        - 0.004437410932505388
+      - - 0.6418352610851827
+        - 0.16045881527129569
+        - 0.07131502900946474
+        - 0.04011470381782392
+        - 0.025673410443407308
+        - 0.017828757252366184
+        - 0.013098678797656789
+        - 0.01002867595445598
+        - 0.00792389211216275
+        - 0.006418352610851827
+        - 0.005304423645332089
+  cases: *id001

@@ -1,12 +1,26 @@
 # Synthetic multi-output conformal experiments
 
-Generate labels and controlled model probability vectors directly. The current
-studies focus on **standard conformal prediction**, varying label balance,
-prediction loss at fixed accuracy, and calibration sample size. Each group is
+Generate labels and controlled model probability vectors directly. The paper
+studies vary label balance, prediction loss at fixed accuracy, calibration size,
+and **conformal score**, including a model-accuracy sweep across three methods.
+Each group is
 defined in **one YAML file**, including all its cases. Defaults
 match SGVehicle's output dimensions: **12 colors and 11 vehicle types**, giving
 132 possible joint labels and a concatenated probability vector of length 23.
 No image downloads, features, model training, or PyTorch are needed.
+
+Start with the [combined paper report](docs/standard-studies/paper-summary/report.html)
+([PDF](docs/standard-studies/paper-summary/report.pdf)) and
+[experiment documentation](docs/standard-studies/README.md). The three original
+studies now also have margin and PIP repetitions. The fourth study crosses
+IP/margin/PIP with standard/classwise/clustered CP in seven contexts, including
+70–95% model accuracy, with 95% primary target coverage. The combined evidence supports large gains from model
+improvements, while also showing meaningful score and method tradeoffs.
+
+```bash
+bash experiments/run-paper-studies.sh  # Full paper suite
+.venv/bin/python -m src paper-report  # Rebuild synthesis from saved runs
+```
 
 This replaces the image-training, Mahalanobis, KDE, and bandwidth-tuning workflow.
 Existing datasets and output directories are left in place. Legacy image/KDE
@@ -44,8 +58,9 @@ The configurations are in [.vscode/launch.json](.vscode/launch.json).
 | [study-label-balance.yaml](experiments/study-label-balance.yaml) | Uniform, mild, moderate, and severe imbalance, with both prior orientations; repeat with homogeneous and fixed class-specific score laws. 14 cases. | [HTML](docs/standard-studies/label-balance/report.html), [PDF](docs/standard-studies/label-balance/report.pdf) |
 | [study-prediction-loss.yaml](experiments/study-prediction-loss.yaml) | Same labels, argmax predictions, and accuracy; vary error confidence, true-label probability on mistakes, and loss concentrated in half the classes. 17 cases. | [HTML](docs/standard-studies/prediction-loss/report.html), [PDF](docs/standard-studies/prediction-loss/report.pdf) |
 | [study-calibration-size.yaml](experiments/study-calibration-size.yaml) | Same probability vectors and test examples; use nested calibration budgets of 100, 500, 2,000, 6,000, and 12,000. 5 cases. | [HTML](docs/standard-studies/calibration-size/report.html), [PDF](docs/standard-studies/calibration-size/report.pdf) |
+| [study-conformal-score.yaml](experiments/study-conformal-score.yaml) | Three scores × three methods × seven model/calibration contexts. 63 cases. | [HTML](docs/standard-studies/conformal-score/report.html), [PDF](docs/standard-studies/conformal-score/report.pdf) |
 
-All three groups use standard CP exclusively, 30,000 observations per seed,
+The original three groups use standard CP exclusively, 30,000 observations per seed,
 five seeds `[42,43,44,45,46]`, and nominal coverages 75/80/85/90/95%. Expected
 per-head and joint top-1 accuracy is 80%. The default conformal method in the
 Python configuration is now standard. Earlier methods and reports remain
@@ -105,21 +120,24 @@ The focused comparisons measure:
   the audit evaluates class coverage under a changed prior and carries no
   separate marginal coverage claim.
 
-The completed runs contain **900 standard-CP evaluations**, plus 350 evaluations
-on the balanced audit. Each report directory includes `comparison.csv`,
+The original IP runs contain **900 standard-CP evaluations**, plus 350 evaluations
+on the balanced audit. The complete paper suite contains **4,275 population
+evaluations** and 1,050 balanced-audit evaluations. Each report directory includes `comparison.csv`,
 `summary.csv`, `paired_differences.csv`, `source_runs.csv`, `controls.json`,
 `study.json`, and figures in PNG/SVG/vector PDF. The balance report also includes
 `audit_class_metrics.csv`. Plot whiskers are seed ranges; numerical tables use
 mean ± sample SD, rather than confidence intervals.
 
-Initial findings at 90% nominal coverage: in the homogeneous balance control,
-set sizes stay around 76–77 labels and balanced-audit gaps around 2.5 percentage
-points, while raw gaps rise with sparse class support. With fixed class-specific
-score laws, reversing the same severe imbalance changes mean set size from
-19.73 to 124.38 labels. In the loss group, near-equal NLL values of 2.261 and
-2.268 coexist with class gaps of 2.53 and 8.46 percentage points: loss alone
-does not determine how coverage is distributed across classes. These are
-descriptive findings from the configured synthetic cases.
+At the revised **95% primary coverage target**, increasing model accuracy from
+70% to 95% reduces standard/IP mean set size from **113.23 to 5.79**. Score choice
+still matters near that boundary: at 95% accuracy, standard/margin and PIP sizes
+are **1.96 and 2.24**. These are descriptive synthetic results.
+
+The reports now label correct singleton rate as **correct single-label predictions
+(% of examples)** and macro class undercoverage as **average per-class coverage
+shortfall (pp)**. The [metric explanations and set-composition plot](docs/standard-studies/paper-summary/report.html)
+show why no singletons can coexist with high coverage, and why rare classes
+receive equal weight in the class-shortfall metric.
 
 ## Earlier research comparisons
 
@@ -214,11 +232,20 @@ predictions, and split assignments. No empirical accuracy quota is enforced.
 ## Conformal methods
 
 A **class** means a complete label tuple, e.g. `(color=2, type=5)`.
-All methods use the same nonconformity score:
+All methods default to the IP nonconformity score:
 
 ```text
 s(x, y) = 1 - product_k p_k(y_k | x)
 ```
+
+Select `params: {score: margin}` or `params: {score: pip}` in any conformal
+method configuration. For the joint product distribution `q`, margin is
+`max(z != y) q(z) - q(y)`. PIP adds to IP the rank-weighted sum
+`sum(r < rank(y)) q[r] / r`, following
+[Melki et al., Eq. 8](https://arxiv.org/html/2406.08884v1).
+Ranking always uses all joint candidates, with deterministic label-index tie
+breaking. Fitting, calibration, prediction, and restored methods use the same
+score. Each method retains its original coverage guarantee.
 
 The product defines a normalized joint scoring distribution. This choice does
 not require independence of the heads for the conformal coverage guarantee.

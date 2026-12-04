@@ -17,7 +17,7 @@ from .experiment import write_csv
 from .report import html_table, moments, paragraphs_html, report_date, seed_error, style, text_pages
 from .study import joint_prior, read_rows
 
-MAIN_ALPHA = 0.1
+MAIN_ALPHA = 0.05
 METRICS = [
     "point_joint_accuracy",
     "joint_nll",
@@ -143,7 +143,7 @@ def overview(data, block):
         maximum = max(data.stat(p["block"], p["case"], metric)["max"] for p in data.plans)
         ax.set_xlim(0, maximum * scale * 1.18)
     axes[0].invert_yaxis()
-    fig.suptitle(f"{block['title']} · 90% nominal coverage", fontsize=15)
+    fig.suptitle(f"{block['title']} · 95% nominal coverage", fontsize=15)
     return fig
 
 
@@ -247,7 +247,7 @@ def class_heatmap(data):
             ax.axvline(65.5, color="black", linestyle="--", linewidth=0.8)
     colorbar = fig.colorbar(image, ax=list(axes.flat), label="Per-class coverage", shrink=0.85)
     colorbar.ax.yaxis.set_major_formatter(PercentFormatter(1))
-    fig.suptitle("Joint class coverage at 90% nominal coverage", fontsize=16)
+    fig.suptitle("Joint class coverage at 95% nominal coverage", fontsize=16)
     return fig
 
 
@@ -313,7 +313,7 @@ def loss_relationship(data):
         ax.grid()
     axes[0].legend(frameon=False, fontsize=7, loc="upper left")
     fig.suptitle(
-        "Same exact point predictions: loss and conformal behavior at 90% target", fontsize=15
+        "Same exact point predictions: loss and conformal behavior at 95% target", fontsize=15
     )
     return fig
 
@@ -379,11 +379,13 @@ def block_table(data, block):
 
 def conclusions(data):
     result = []
+    score = data.plans[0]["config"].conformal.methods[0].params.get("score", "ip")
     accuracy = np.mean([float(r["point_joint_accuracy"]) for r in data.rows])
     result.append(
         f"Every case has the same realized correctness pattern for every seed and split; "
         f"mean joint top-1 accuracy is {accuracy:.2%}. All comparisons use standard split "
-        "conformal with the product score. No method or case was chosen using test results."
+        f"conformal with the {score.upper()} score on joint product probabilities. "
+        "No method or case was chosen using test results."
     )
     for block in data.spec["blocks"]:
         b = block["name"]
@@ -391,7 +393,7 @@ def conclusions(data):
         gaps = [100 * data.mean(b, c["name"], data.gap_metric) for c in block["cases"]]
         info = [data.mean(b, c["name"], "mean_covered_information_bits") for c in block["cases"]]
         result.append(
-            f"{block['title']}: at 90% nominal coverage, mean set sizes span "
+            f"{block['title']}: at 95% nominal coverage, mean set sizes span "
             f"{min(sizes):.2f}–{max(sizes):.2f}, covered information spans "
             f"{min(info):.2f}–{max(info):.2f} bits, and mean absolute class coverage "
             f"gaps span {min(gaps):.2f}–{max(gaps):.2f} percentage points."
@@ -497,6 +499,13 @@ def build_study_report(spec, plans, rows, runs, output):
     cfg = plans[0]["config"]
     design = [
         spec["description"],
+        "Conformal score: "
+        + cfg.conformal.methods[0].params.get("score", "ip").upper()
+        + " applied to the full joint product distribution. IP = 1 − q(y); "
+        "margin = max(z≠y) q(z) − q(y); "
+        "PIP = 1 − q(y) + sum(r < rank(y)) q[r]/r. "
+        "PIP ranks all joint labels, breaking ties by flattened label index; "
+        "definition: https://arxiv.org/html/2406.08884v1 (Eq. 8).",
         f"One YAML defines this entire group: shared base settings, blocks, their fixed settings, "
         f"and all cases. There are {len(plans)} cases, {len(data.seeds)} seeds "
         f"({', '.join(map(str, data.seeds))}), {cfg.dataset.n_samples:,} examples per seed, "
@@ -555,7 +564,7 @@ def build_study_report(spec, plans, rows, runs, output):
                 "class_gap_support",
                 "Class gap and test support",
                 lambda: support_comparison(data),
-                "At 90% nominal coverage, contrast gaps on each case's population test "
+                "At 95% nominal coverage, contrast gaps on each case's population test "
                 "with gaps on the same balanced audit. All audit class counts match within "
                 "a block/seed. Population rare classes have noisier estimates and may be absent.",
             )
@@ -576,7 +585,7 @@ def build_study_report(spec, plans, rows, runs, output):
                 block["name"] + "_overview",
                 block["title"] + ": primary comparison",
                 lambda b=block: overview(data, b),
-                "90% nominal coverage; means and observed seed ranges. Efficiency and "
+                "95% nominal coverage; means and observed seed ranges. Efficiency and "
                 "covered information use the population test. "
                 + (
                     "Class gaps use the fixed balanced audit."
@@ -599,7 +608,7 @@ def build_study_report(spec, plans, rows, runs, output):
             "class_coverage",
             "Which joint classes are covered",
             lambda: class_heatmap(data),
-            "Per-class coverage pools counts across seeds at the 90% target. "
+            "Per-class coverage pools counts across seeds at the 95% target. "
             + (
                 "All cases use the balanced reference test within each block."
                 if spec["kind"] == "label_balance"
@@ -639,7 +648,7 @@ def build_study_report(spec, plans, rows, runs, output):
         for block in spec["blocks"]:
             headers, table_rows = block_table(data, block)
             doc.append(
-                f"<section><h2>{html.escape(block['title'])}: numerical results at 90%</h2>"
+                f"<section><h2>{html.escape(block['title'])}: numerical results at 95%</h2>"
                 + html_table(headers, table_rows)
                 + "</section>"
             )
@@ -658,7 +667,7 @@ def build_study_report(spec, plans, rows, runs, output):
             for (i, _), cell in table.get_celld().items():
                 cell.set_edgecolor("white")
                 cell.set_facecolor("#dbeafe" if i == 0 else "#f1f5f9" if i % 2 else "white")
-            fig.suptitle(block["title"] + " · 90% target", fontsize=16)
+            fig.suptitle(block["title"] + " · 95% target", fontsize=16)
             fig.text(
                 0.05,
                 0.07,
@@ -714,7 +723,9 @@ def build_study_report(spec, plans, rows, runs, output):
                     (output / "comparison.csv").read_bytes()
                 ).hexdigest(),
                 "report_source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                "primary_alpha": MAIN_ALPHA,
                 "method": "standard",
+                "score": cfg.conformal.methods[0].params.get("score", "ip"),
                 "n_cases": len(plans),
                 "n_rows": len(rows),
                 "n_figures": len(plots),

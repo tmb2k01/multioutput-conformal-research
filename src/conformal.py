@@ -1,7 +1,7 @@
 """Standard, classwise, and clustered split conformal on joint labels.
 
-All methods use s(x,y) = 1 - product_k p_k(y_k). The product is a scoring
-choice; validity does not require statistically independent output heads.
+Scores use the joint product distribution; validity does not require
+statistically independent output heads. IP remains the default.
 """
 
 import json
@@ -57,14 +57,48 @@ def candidate_space(num_classes, max_candidates=100_000):
     return np.asarray(list(product(*(range(c) for c in num_classes))), dtype=np.int64)
 
 
-def joint_scores(probabilities, candidates):
+def joint_scores(probabilities, candidates, score="ip"):
+    if score not in {"ip", "margin", "pip"}:
+        raise ValueError("score must be ip, margin or pip")
+    if score != "ip":
+        # Always rank over the FULL label space, even for a candidate chunk.
+        dimensions = [p.shape[1] for p in probabilities]
+        space = candidate_space(dimensions)
+        joint = 1 - joint_scores(probabilities, space)
+        ids = np.ravel_multi_index(candidates.T, dimensions)
+        if score == "margin":
+            winner = joint.argmax(axis=1)
+            top_two = np.partition(joint, -2, axis=1)[:, -2:]
+            competitor = np.where(ids[None, :] == winner[:, None], top_two[:, :1], top_two[:, 1:])
+            return competitor - joint[:, ids]
+        # PIP, Melki et al. (2024), Eq. 8. Stable label-index tie breaking
+        # defines a fixed score function, shared by fitting and prediction.
+        order = np.argsort(-joint, axis=1, kind="stable")
+        ranked = np.take_along_axis(joint, order, axis=1)
+        weighted = ranked / np.arange(1, joint.shape[1] + 1)
+        penalty = np.concatenate(
+            [np.zeros((len(joint), 1)), np.cumsum(weighted[:, :-1], axis=1)], axis=1
+        )
+        scores = np.empty_like(joint)
+        np.put_along_axis(scores, order, 1 - ranked + penalty, axis=1)
+        return scores[:, ids]
     product_probability = np.ones((len(probabilities[0]), len(candidates)))
     for k, p in enumerate(probabilities):
         product_probability *= p[:, candidates[:, k]]
     return 1 - product_probability
 
 
-def true_scores(probabilities, labels):
+def true_scores(probabilities, labels, score="ip"):
+    if score != "ip":
+        # Bound temporary rank matrices independently of calibration pool size.
+        result = []
+        dimensions = [p.shape[1] for p in probabilities]
+        space = candidate_space(dimensions)
+        for start in range(0, len(labels), 256):
+            batch = labels[start : start + 256]
+            scores = joint_scores([p[start : start + 256] for p in probabilities], space, score)
+            result.append(scores[np.arange(len(batch)), np.ravel_multi_index(batch.T, dimensions)])
+        return np.concatenate(result)
     values = np.ones(len(labels))
     for k, p in enumerate(probabilities):
         values *= p[np.arange(len(labels)), labels[:, k]]
@@ -73,6 +107,11 @@ def true_scores(probabilities, labels):
 
 class Standard:
     guarantee = "joint marginal"
+
+    def __init__(self, score="ip"):
+        if score not in {"ip", "margin", "pip"}:
+            raise ValueError("score must be ip, margin or pip")
+        self.score = score
 
     def fit(self, probabilities, labels):
         arrays = validate_probabilities(probabilities, labels)
@@ -90,7 +129,7 @@ class Standard:
     def calibrate(self, probabilities, labels, alpha):
         arrays = self._validate(probabilities, labels)
         self.alpha = alpha
-        self.calibration_scores = true_scores(arrays, labels)
+        self.calibration_scores = true_scores(arrays, labels, self.score)
         classes = np.ravel_multi_index(labels.T, self.num_classes)
         groups = self.group_ids[classes]
         self.calibration_counts = np.bincount(groups, minlength=int(self.group_ids.max()) + 1)
@@ -114,7 +153,7 @@ class Standard:
         ):
             raise ValueError("Candidates must have shape (J, K) and integer labels")
         ids = np.ravel_multi_index(candidates.T, self.num_classes)
-        return joint_scores(arrays, candidates) <= self.thresholds[self.group_ids[ids]]
+        return joint_scores(arrays, candidates, self.score) <= self.thresholds[self.group_ids[ids]]
 
     def state(self):
         return {
@@ -144,7 +183,10 @@ class Clustered(Standard):
 
     guarantee = "joint cluster-conditional"
 
-    def __init__(self, n_clusters=3, quantiles=None, min_class_samples=10, max_iter=100):
+    def __init__(
+        self, n_clusters=3, quantiles=None, min_class_samples=10, max_iter=100, score="ip"
+    ):
+        super().__init__(score=score)
         self.quantiles = [0.1, 0.3, 0.5, 0.7, 0.9] if quantiles is None else quantiles
         for value in [n_clusters, min_class_samples, max_iter]:
             if not isinstance(value, int) or isinstance(value, bool) or value < 1:
@@ -168,7 +210,7 @@ class Clustered(Standard):
 
     def fit(self, probabilities, labels):
         super().fit(probabilities, labels)
-        scores = true_scores(probabilities, labels)
+        scores = true_scores(probabilities, labels, self.score)
         ids = np.ravel_multi_index(labels.T, self.num_classes)
         n_classes = len(self.group_ids)
         self.clustering_counts = np.bincount(ids, minlength=n_classes)

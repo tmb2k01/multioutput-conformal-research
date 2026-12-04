@@ -1,0 +1,1537 @@
+{
+  "schema_version": 1,
+  "spec": {
+    "name": "conformal-score",
+    "title": "Model quality, calibration method and conformal score",
+    "kind": "conformal_score",
+    "description": "Cross IP, margin and PIP with standard, classwise and clustered CP. Within each block every probability vector, label, calibration budget and split is identical. Accuracy blocks change only the generator accuracy; sparse, heterogeneous and imbalance blocks change one baseline factor. Primary target is 95%; all five coverage targets are retained. The hypothesis that score effects are small is evaluated, not assumed.",
+    "base": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "dataset": {
+        "n_samples": 30000,
+        "num_classes": [
+          12,
+          11
+        ],
+        "task_names": [
+          "color",
+          "type"
+        ]
+      },
+      "predictions": {
+        "accuracy": 0.8,
+        "error_correlation": 1.0,
+        "correct_confidence": {
+          "distribution": "beta",
+          "mean": 0.9,
+          "concentration": 40,
+          "low": 0.5,
+          "high": 1.0
+        },
+        "incorrect_confidence": {
+          "distribution": "beta",
+          "mean": 0.9,
+          "concentration": 40,
+          "low": 0.5,
+          "high": 1.0
+        },
+        "tail_concentration": 1.0,
+        "true_class_weight": 1.0
+      },
+      "splits": {
+        "clustering": 0.2,
+        "calibration": 0.4,
+        "test": 0.4
+      },
+      "conformal": {
+        "alphas": [
+          0.05,
+          0.1,
+          0.15,
+          0.2,
+          0.25
+        ],
+        "methods": [
+          {
+            "name": "standard"
+          }
+        ]
+      },
+      "artifacts": {
+        "save_probabilities": true
+      }
+    },
+    "blocks": [
+      {
+        "name": "accuracy-70",
+        "title": "70% expected joint accuracy",
+        "reference": "standard-ip",
+        "overrides": {
+          "predictions": {
+            "accuracy": 0.7
+          }
+        },
+        "cases": [
+          {
+            "name": "standard-ip",
+            "label": "Standard / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "standard-margin",
+            "label": "Standard / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "standard-pip",
+            "label": "Standard / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-ip",
+            "label": "Classwise / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-margin",
+            "label": "Classwise / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-pip",
+            "label": "Classwise / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-ip",
+            "label": "Clustered / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-margin",
+            "label": "Clustered / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-pip",
+            "label": "Clustered / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "accuracy-80",
+        "title": "80% expected joint accuracy",
+        "reference": "standard-ip",
+        "overrides": {
+          "predictions": {
+            "accuracy": 0.8
+          }
+        },
+        "cases": [
+          {
+            "name": "standard-ip",
+            "label": "Standard / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "standard-margin",
+            "label": "Standard / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "standard-pip",
+            "label": "Standard / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-ip",
+            "label": "Classwise / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-margin",
+            "label": "Classwise / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-pip",
+            "label": "Classwise / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-ip",
+            "label": "Clustered / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-margin",
+            "label": "Clustered / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-pip",
+            "label": "Clustered / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "accuracy-90",
+        "title": "90% expected joint accuracy",
+        "reference": "standard-ip",
+        "overrides": {
+          "predictions": {
+            "accuracy": 0.9
+          }
+        },
+        "cases": [
+          {
+            "name": "standard-ip",
+            "label": "Standard / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "standard-margin",
+            "label": "Standard / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "standard-pip",
+            "label": "Standard / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-ip",
+            "label": "Classwise / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-margin",
+            "label": "Classwise / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-pip",
+            "label": "Classwise / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-ip",
+            "label": "Clustered / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-margin",
+            "label": "Clustered / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-pip",
+            "label": "Clustered / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "accuracy-95",
+        "title": "95% expected joint accuracy",
+        "reference": "standard-ip",
+        "overrides": {
+          "predictions": {
+            "accuracy": 0.95
+          }
+        },
+        "cases": [
+          {
+            "name": "standard-ip",
+            "label": "Standard / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "standard-margin",
+            "label": "Standard / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "standard-pip",
+            "label": "Standard / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-ip",
+            "label": "Classwise / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-margin",
+            "label": "Classwise / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-pip",
+            "label": "Classwise / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-ip",
+            "label": "Clustered / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-margin",
+            "label": "Clustered / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-pip",
+            "label": "Clustered / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "sparse",
+        "title": "80% accuracy; 100 calibration examples",
+        "reference": "standard-ip",
+        "overrides": {
+          "conformal": {
+            "calibration_samples": 100
+          }
+        },
+        "cases": [
+          {
+            "name": "standard-ip",
+            "label": "Standard / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "standard-margin",
+            "label": "Standard / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "standard-pip",
+            "label": "Standard / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-ip",
+            "label": "Classwise / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-margin",
+            "label": "Classwise / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-pip",
+            "label": "Classwise / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-ip",
+            "label": "Clustered / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-margin",
+            "label": "Clustered / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-pip",
+            "label": "Clustered / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "heterogeneous",
+        "title": "80% accuracy; class-specific difficulty",
+        "reference": "standard-ip",
+        "overrides": {
+          "predictions": {
+            "class_profiles": [
+              {
+                "name": "easier-errors",
+                "class_range": [
+                  0,
+                  66
+                ],
+                "incorrect_confidence": {
+                  "mean": 0.65
+                },
+                "true_class_weight": 2.0
+              },
+              {
+                "name": "harder-errors",
+                "class_range": [
+                  66,
+                  132
+                ],
+                "incorrect_confidence": {
+                  "mean": 0.95
+                },
+                "true_class_weight": 0.5
+              }
+            ]
+          }
+        },
+        "cases": [
+          {
+            "name": "standard-ip",
+            "label": "Standard / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "standard-margin",
+            "label": "Standard / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "standard-pip",
+            "label": "Standard / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-ip",
+            "label": "Classwise / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-margin",
+            "label": "Classwise / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-pip",
+            "label": "Classwise / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-ip",
+            "label": "Clustered / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-margin",
+            "label": "Clustered / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-pip",
+            "label": "Clustered / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "imbalanced",
+        "title": "80% accuracy; severe label imbalance",
+        "reference": "standard-ip",
+        "overrides": {
+          "dataset": {
+            "class_probabilities": [
+              [
+                0.6389871742807759,
+                0.15974679357019397,
+                0.07099857492008621,
+                0.03993669839254849,
+                0.025559486971231036,
+                0.017749643730021553,
+                0.01304055457715869,
+                0.009984174598137123,
+                0.007888730546676244,
+                0.006389871742807759,
+                0.005280885737857652,
+                0.004437410932505388
+              ],
+              [
+                0.6418352610851827,
+                0.16045881527129569,
+                0.07131502900946474,
+                0.04011470381782392,
+                0.025673410443407308,
+                0.017828757252366184,
+                0.013098678797656789,
+                0.01002867595445598,
+                0.00792389211216275,
+                0.006418352610851827,
+                0.005304423645332089
+              ]
+            ]
+          }
+        },
+        "cases": [
+          {
+            "name": "standard-ip",
+            "label": "Standard / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "standard-margin",
+            "label": "Standard / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "standard-pip",
+            "label": "Standard / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "standard",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-ip",
+            "label": "Classwise / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-margin",
+            "label": "Classwise / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "classwise-pip",
+            "label": "Classwise / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "classwise",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-ip",
+            "label": "Clustered / IP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "ip"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-margin",
+            "label": "Clustered / MARGIN",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "margin"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "clustered-pip",
+            "label": "Clustered / PIP",
+            "overrides": {
+              "conformal": {
+                "methods": [
+                  {
+                    "name": "clustered",
+                    "params": {
+                      "score": "pip"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [],
+  "created_at_utc": "2026-12-04T13:10:16.923449+00:00",
+  "source_yaml": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/experiments/study-conformal-score.yaml",
+  "source_yaml_sha256": "150b1bcc26a6fcd1dc5a1a0ab3f6dd4e65274276f677bfbe6810a0d037998e05",
+  "runs": [
+    {
+      "block": "accuracy-70",
+      "case": "standard-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-70-standard-ip/20261204T130955Z-8f9f17ff"
+    },
+    {
+      "block": "accuracy-70",
+      "case": "standard-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-70-standard-margin/20261204T130957Z-7b32cd19"
+    },
+    {
+      "block": "accuracy-70",
+      "case": "standard-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-70-standard-pip/20261204T130959Z-78da4e61"
+    },
+    {
+      "block": "accuracy-70",
+      "case": "classwise-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-70-classwise-ip/20261204T131002Z-a049fc2a"
+    },
+    {
+      "block": "accuracy-70",
+      "case": "classwise-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-70-classwise-margin/20261204T131004Z-6dca4e5c"
+    },
+    {
+      "block": "accuracy-70",
+      "case": "classwise-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-70-classwise-pip/20261204T131006Z-d58c79c1"
+    },
+    {
+      "block": "accuracy-70",
+      "case": "clustered-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-70-clustered-ip/20261204T131009Z-af95aec5"
+    },
+    {
+      "block": "accuracy-70",
+      "case": "clustered-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-70-clustered-margin/20261204T131011Z-56612e39"
+    },
+    {
+      "block": "accuracy-70",
+      "case": "clustered-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-70-clustered-pip/20261204T131013Z-2f3a1dd7"
+    },
+    {
+      "block": "accuracy-80",
+      "case": "standard-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-80-standard-ip/20261203T070319Z-cb583533"
+    },
+    {
+      "block": "accuracy-80",
+      "case": "standard-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-80-standard-margin/20261203T070320Z-49a5ed5d"
+    },
+    {
+      "block": "accuracy-80",
+      "case": "standard-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-80-standard-pip/20261203T070322Z-5d616612"
+    },
+    {
+      "block": "accuracy-80",
+      "case": "classwise-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-80-classwise-ip/20261203T070326Z-4af38fe3"
+    },
+    {
+      "block": "accuracy-80",
+      "case": "classwise-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-80-classwise-margin/20261203T070327Z-22f8e0a5"
+    },
+    {
+      "block": "accuracy-80",
+      "case": "classwise-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-80-classwise-pip/20261203T070329Z-e7c9b947"
+    },
+    {
+      "block": "accuracy-80",
+      "case": "clustered-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-80-clustered-ip/20261203T070333Z-a1763785"
+    },
+    {
+      "block": "accuracy-80",
+      "case": "clustered-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-80-clustered-margin/20261203T070334Z-c424e694"
+    },
+    {
+      "block": "accuracy-80",
+      "case": "clustered-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-80-clustered-pip/20261203T070336Z-8da60702"
+    },
+    {
+      "block": "accuracy-90",
+      "case": "standard-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-90-standard-ip/20261203T070340Z-e9c0cf2f"
+    },
+    {
+      "block": "accuracy-90",
+      "case": "standard-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-90-standard-margin/20261203T070341Z-60a6f631"
+    },
+    {
+      "block": "accuracy-90",
+      "case": "standard-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-90-standard-pip/20261203T070343Z-4ecfd7a9"
+    },
+    {
+      "block": "accuracy-90",
+      "case": "classwise-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-90-classwise-ip/20261203T070347Z-fa111d44"
+    },
+    {
+      "block": "accuracy-90",
+      "case": "classwise-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-90-classwise-margin/20261203T070348Z-413c0077"
+    },
+    {
+      "block": "accuracy-90",
+      "case": "classwise-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-90-classwise-pip/20261203T070350Z-c4c5970d"
+    },
+    {
+      "block": "accuracy-90",
+      "case": "clustered-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-90-clustered-ip/20261203T070354Z-818e96e7"
+    },
+    {
+      "block": "accuracy-90",
+      "case": "clustered-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-90-clustered-margin/20261203T070355Z-a69847ab"
+    },
+    {
+      "block": "accuracy-90",
+      "case": "clustered-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-90-clustered-pip/20261203T070357Z-e0b60444"
+    },
+    {
+      "block": "accuracy-95",
+      "case": "standard-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-95-standard-ip/20261203T070400Z-8e743cda"
+    },
+    {
+      "block": "accuracy-95",
+      "case": "standard-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-95-standard-margin/20261203T070402Z-38f11487"
+    },
+    {
+      "block": "accuracy-95",
+      "case": "standard-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-95-standard-pip/20261203T070404Z-5758f522"
+    },
+    {
+      "block": "accuracy-95",
+      "case": "classwise-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-95-classwise-ip/20261203T070407Z-a59bc334"
+    },
+    {
+      "block": "accuracy-95",
+      "case": "classwise-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-95-classwise-margin/20261203T070409Z-e61eed02"
+    },
+    {
+      "block": "accuracy-95",
+      "case": "classwise-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-95-classwise-pip/20261203T070411Z-4c987e8f"
+    },
+    {
+      "block": "accuracy-95",
+      "case": "clustered-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-95-clustered-ip/20261203T070414Z-219c9f68"
+    },
+    {
+      "block": "accuracy-95",
+      "case": "clustered-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-95-clustered-margin/20261203T070415Z-f2214125"
+    },
+    {
+      "block": "accuracy-95",
+      "case": "clustered-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/accuracy-95-clustered-pip/20261203T070417Z-017d7931"
+    },
+    {
+      "block": "sparse",
+      "case": "standard-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/sparse-standard-ip/20261203T070442Z-71334863"
+    },
+    {
+      "block": "sparse",
+      "case": "standard-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/sparse-standard-margin/20261203T070443Z-85c5fabd"
+    },
+    {
+      "block": "sparse",
+      "case": "standard-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/sparse-standard-pip/20261203T070445Z-f8f87b0a"
+    },
+    {
+      "block": "sparse",
+      "case": "classwise-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/sparse-classwise-ip/20261203T070447Z-f903ac5b"
+    },
+    {
+      "block": "sparse",
+      "case": "classwise-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/sparse-classwise-margin/20261203T070448Z-68efd00e"
+    },
+    {
+      "block": "sparse",
+      "case": "classwise-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/sparse-classwise-pip/20261203T070450Z-c6105dd3"
+    },
+    {
+      "block": "sparse",
+      "case": "clustered-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/sparse-clustered-ip/20261203T070452Z-55fd6093"
+    },
+    {
+      "block": "sparse",
+      "case": "clustered-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/sparse-clustered-margin/20261203T070454Z-afbcbf0c"
+    },
+    {
+      "block": "sparse",
+      "case": "clustered-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/sparse-clustered-pip/20261203T070455Z-41cb1e3b"
+    },
+    {
+      "block": "heterogeneous",
+      "case": "standard-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/heterogeneous-standard-ip/20261203T070458Z-663b9ce4"
+    },
+    {
+      "block": "heterogeneous",
+      "case": "standard-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/heterogeneous-standard-margin/20261203T070459Z-28c25153"
+    },
+    {
+      "block": "heterogeneous",
+      "case": "standard-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/heterogeneous-standard-pip/20261203T070501Z-e118edc6"
+    },
+    {
+      "block": "heterogeneous",
+      "case": "classwise-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/heterogeneous-classwise-ip/20261203T070505Z-1251c9b1"
+    },
+    {
+      "block": "heterogeneous",
+      "case": "classwise-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/heterogeneous-classwise-margin/20261203T070506Z-97714f7d"
+    },
+    {
+      "block": "heterogeneous",
+      "case": "classwise-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/heterogeneous-classwise-pip/20261203T070508Z-0dd44997"
+    },
+    {
+      "block": "heterogeneous",
+      "case": "clustered-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/heterogeneous-clustered-ip/20261203T070512Z-54a56b72"
+    },
+    {
+      "block": "heterogeneous",
+      "case": "clustered-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/heterogeneous-clustered-margin/20261203T070513Z-c15ba198"
+    },
+    {
+      "block": "heterogeneous",
+      "case": "clustered-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/heterogeneous-clustered-pip/20261203T070515Z-43679ae7"
+    },
+    {
+      "block": "imbalanced",
+      "case": "standard-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/imbalanced-standard-ip/20261203T070519Z-3fda846f"
+    },
+    {
+      "block": "imbalanced",
+      "case": "standard-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/imbalanced-standard-margin/20261203T070520Z-ea54cb3a"
+    },
+    {
+      "block": "imbalanced",
+      "case": "standard-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/imbalanced-standard-pip/20261203T070522Z-93547985"
+    },
+    {
+      "block": "imbalanced",
+      "case": "classwise-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/imbalanced-classwise-ip/20261203T070526Z-0d5f4547"
+    },
+    {
+      "block": "imbalanced",
+      "case": "classwise-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/imbalanced-classwise-margin/20261203T070527Z-5a2b9edf"
+    },
+    {
+      "block": "imbalanced",
+      "case": "classwise-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/imbalanced-classwise-pip/20261203T070529Z-62b5cfc2"
+    },
+    {
+      "block": "imbalanced",
+      "case": "clustered-ip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/imbalanced-clustered-ip/20261203T070533Z-88594311"
+    },
+    {
+      "block": "imbalanced",
+      "case": "clustered-margin",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/imbalanced-clustered-margin/20261203T070534Z-e7a9494b"
+    },
+    {
+      "block": "imbalanced",
+      "case": "clustered-pip",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/conformal-score/imbalanced-clustered-pip/20261203T070536Z-72dfa3bd"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "study_sha256": "eeaa995ced9348ab713d14e6103227d331b841682abe931329e68a4f0d81dfee",
+  "comparison_sha256": "fa97799de4f24b6a6bc0a2b1fda752c71d2252bdbebf15bf7243a0ec2df7b8d4",
+  "report_source_sha256": "5b8234356b0c839901ad1289eebc5cfa9051558dca1e16786ca214cfb6bf4718",
+  "primary_alpha": 0.05,
+  "method": "standard",
+  "score": "margin",
+  "n_cases": 17,
+  "n_rows": 425,
+  "n_figures": 8
+}

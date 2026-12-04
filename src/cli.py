@@ -22,6 +22,9 @@ def main():
     )
     report.add_argument("--results", default="outputs/synthetic-comparison.csv")
     report.add_argument("--output-dir", default="docs/synthetic-report")
+    paper = commands.add_parser("paper-report", help="Synthesize all saved paper studies")
+    paper.add_argument("--results-root", default="docs/standard-studies")
+    paper.add_argument("--output-dir")
     study = commands.add_parser("study", help="Run and report one controlled experiment group")
     study.add_argument("config", help="One YAML containing all blocks and cases")
     study.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
@@ -36,11 +39,11 @@ def main():
             from .study import load_study
 
             spec, plans = load_study(args.config, args.set)
-            print(f"{spec['name']}: {len(plans)} valid standard-conformal cases")
+            print(f"{spec['name']}: {len(plans)} valid conformal cases")
             for plan in plans:
                 print(f"  {plan['block']}/{plan['case']}")
             return
-        if args.command in {"report", "study"}:
+        if args.command in {"report", "study", "paper-report"}:
             import os
             import tempfile
 
@@ -50,7 +53,11 @@ def main():
                     from .report import build_report
                 except ImportError as error:
                     raise ImportError("Plotting requires: pip install -e '.[plots]'") from error
-                if args.command == "report":
+                if args.command == "paper-report":
+                    from .paper_report import build_paper_report
+
+                    build_paper_report(args.results_root, args.output_dir)
+                elif args.command == "report":
                     build_report(args.results, args.output_dir)
                 else:
                     from .study import run_study

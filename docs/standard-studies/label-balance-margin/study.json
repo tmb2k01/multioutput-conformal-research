@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "spec": {
+    "name": "label-balance",
+    "title": "Label balance with standard conformal prediction",
+    "kind": "label_balance",
+    "description": "Vary only label priors within each block. Compare homogeneous score laws with fixed class-specific score laws. Reversing priors moves difficult classes between the majority and minority.",
+    "base": {
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "dataset": {
+        "n_samples": 30000,
+        "num_classes": [
+          12,
+          11
+        ],
+        "task_names": [
+          "color",
+          "type"
+        ]
+      },
+      "predictions": {
+        "accuracy": 0.8,
+        "error_correlation": 1.0,
+        "correct_confidence": {
+          "distribution": "beta",
+          "mean": 0.9,
+          "concentration": 40,
+          "low": 0.5,
+          "high": 1.0
+        },
+        "incorrect_confidence": {
+          "distribution": "beta",
+          "mean": 0.9,
+          "concentration": 40,
+          "low": 0.5,
+          "high": 1.0
+        },
+        "tail_concentration": 1.0,
+        "true_class_weight": 1.0
+      },
+      "splits": {
+        "clustering": 0.2,
+        "calibration": 0.4,
+        "test": 0.4
+      },
+      "conformal": {
+        "alphas": [
+          0.05,
+          0.1,
+          0.15,
+          0.2,
+          0.25
+        ],
+        "methods": [
+          {
+            "name": "standard"
+          }
+        ]
+      },
+      "artifacts": {
+        "save_probabilities": true
+      }
+    },
+    "blocks": [
+      {
+        "name": "homogeneous",
+        "title": "Same score law for every class",
+        "reference": "uniform",
+        "overrides": {},
+        "cases": [
+          {
+            "name": "uniform",
+            "label": "Uniform",
+            "balance": {
+              "exponent": 0.0,
+              "reverse": false
+            }
+          },
+          {
+            "name": "power-0p5-forward",
+            "label": "Mild, early labels common",
+            "balance": {
+              "exponent": 0.5,
+              "reverse": false
+            }
+          },
+          {
+            "name": "power-0p5-reverse",
+            "label": "Mild, late labels common",
+            "balance": {
+              "exponent": 0.5,
+              "reverse": true
+            }
+          },
+          {
+            "name": "power-1p0-forward",
+            "label": "Moderate, early labels common",
+            "balance": {
+              "exponent": 1.0,
+              "reverse": false
+            }
+          },
+          {
+            "name": "power-1p0-reverse",
+            "label": "Moderate, late labels common",
+            "balance": {
+              "exponent": 1.0,
+              "reverse": true
+            }
+          },
+          {
+            "name": "power-2p0-forward",
+            "label": "Severe, early labels common",
+            "balance": {
+              "exponent": 2.0,
+              "reverse": false
+            }
+          },
+          {
+            "name": "power-2p0-reverse",
+            "label": "Severe, late labels common",
+            "balance": {
+              "exponent": 2.0,
+              "reverse": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "class-differences",
+        "title": "Fixed easier and harder class cohorts",
+        "reference": "uniform",
+        "overrides": {
+          "predictions": {
+            "class_profiles": [
+              {
+                "name": "easier-errors",
+                "class_range": [
+                  0,
+                  66
+                ],
+                "incorrect_confidence": {
+                  "mean": 0.65
+                },
+                "true_class_weight": 2.0
+              },
+              {
+                "name": "harder-errors",
+                "class_range": [
+                  66,
+                  132
+                ],
+                "incorrect_confidence": {
+                  "mean": 0.95
+                },
+                "true_class_weight": 0.5
+              }
+            ]
+          }
+        },
+        "cases": [
+          {
+            "name": "uniform",
+            "label": "Uniform",
+            "balance": {
+              "exponent": 0.0,
+              "reverse": false
+            }
+          },
+          {
+            "name": "power-0p5-forward",
+            "label": "Mild, early labels common",
+            "balance": {
+              "exponent": 0.5,
+              "reverse": false
+            }
+          },
+          {
+            "name": "power-0p5-reverse",
+            "label": "Mild, late labels common",
+            "balance": {
+              "exponent": 0.5,
+              "reverse": true
+            }
+          },
+          {
+            "name": "power-1p0-forward",
+            "label": "Moderate, early labels common",
+            "balance": {
+              "exponent": 1.0,
+              "reverse": false
+            }
+          },
+          {
+            "name": "power-1p0-reverse",
+            "label": "Moderate, late labels common",
+            "balance": {
+              "exponent": 1.0,
+              "reverse": true
+            }
+          },
+          {
+            "name": "power-2p0-forward",
+            "label": "Severe, early labels common",
+            "balance": {
+              "exponent": 2.0,
+              "reverse": false
+            }
+          },
+          {
+            "name": "power-2p0-reverse",
+            "label": "Severe, late labels common",
+            "balance": {
+              "exponent": 2.0,
+              "reverse": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    "conformal.methods=[{name: standard, params: {score: margin}}]"
+  ],
+  "created_at_utc": "2026-12-03T07:05:20.620900+00:00",
+  "source_yaml": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/experiments/study-label-balance.yaml",
+  "source_yaml_sha256": "350e19441decfc2b2360162c8090016981b9a59128b2986391d3167b409120de",
+  "runs": [
+    {
+      "block": "homogeneous",
+      "case": "uniform",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/label-balance/homogeneous-uniform/20261203T070452Z-0fb953e5"
+    },
+    {
+      "block": "homogeneous",
+      "case": "power-0p5-forward",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/label-balance/homogeneous-power-0p5-forward/20261203T070454Z-1648e75b"
+    },
+    {
+      "block": "homogeneous",
+      "case": "power-0p5-reverse",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/label-balance/homogeneous-power-0p5-reverse/20261203T070456Z-3efdc0b8"
+    },
+    {
+      "block": "homogeneous",
+      "case": "power-1p0-forward",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/label-balance/homogeneous-power-1p0-forward/20261203T070458Z-f5c599f4"
+    },
+    {
+      "block": "homogeneous",
+      "case": "power-1p0-reverse",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/label-balance/homogeneous-power-1p0-reverse/20261203T070500Z-10ab84e3"
+    },
+    {
+      "block": "homogeneous",
+      "case": "power-2p0-forward",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/label-balance/homogeneous-power-2p0-forward/20261203T070502Z-fb60a68e"
+    },
+    {
+      "block": "homogeneous",
+      "case": "power-2p0-reverse",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/label-balance/homogeneous-power-2p0-reverse/20261203T070504Z-59a415d1"
+    },
+    {
+      "block": "class-differences",
+      "case": "uniform",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/label-balance/class-differences-uniform/20261203T070506Z-b594581e"
+    },
+    {
+      "block": "class-differences",
+      "case": "power-0p5-forward",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/label-balance/class-differences-power-0p5-forward/20261203T070508Z-b8eeaf15"
+    },
+    {
+      "block": "class-differences",
+      "case": "power-0p5-reverse",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/label-balance/class-differences-power-0p5-reverse/20261203T070510Z-f3c4bf5e"
+    },
+    {
+      "block": "class-differences",
+      "case": "power-1p0-forward",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/label-balance/class-differences-power-1p0-forward/20261203T070512Z-5ba8a6f2"
+    },
+    {
+      "block": "class-differences",
+      "case": "power-1p0-reverse",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/label-balance/class-differences-power-1p0-reverse/20261203T070514Z-ebc5281f"
+    },
+    {
+      "block": "class-differences",
+      "case": "power-2p0-forward",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/label-balance/class-differences-power-2p0-forward/20261203T070516Z-e0d1f4d4"
+    },
+    {
+      "block": "class-differences",
+      "case": "power-2p0-reverse",
+      "run": "/home/ad.adasworks.com/marcell.toth/University/multioutput-conformal-research/outputs/label-balance/class-differences-power-2p0-reverse/20261203T070518Z-b86c25e1"
+    }
+  ]
+}

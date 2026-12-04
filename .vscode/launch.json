@@ -104,18 +104,31 @@
       ],
       "console": "integratedTerminal",
       "justMyCode": true
+    },
+    {
+      "name": "Paper studies: rebuild combined report",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "paper-report"
+      ],
+      "console": "integratedTerminal",
+      "justMyCode": true
     }
   ],
   "inputs": [
     {
       "id": "studyGroup",
       "type": "pickString",
-      "description": "Controlled standard-conformal group",
+      "description": "Controlled conformal study group",
       "default": "experiments/study-label-balance.yaml",
       "options": [
         "experiments/study-label-balance.yaml",
         "experiments/study-prediction-loss.yaml",
-        "experiments/study-calibration-size.yaml"
+        "experiments/study-calibration-size.yaml",
+        "experiments/study-conformal-score.yaml"
       ]
     },
     {
